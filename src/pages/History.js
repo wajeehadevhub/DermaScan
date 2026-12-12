@@ -1,0 +1,99 @@
+import React, { useState, useEffect } from 'react';
+import { Table, Button, Card, Badge, Row, Col } from 'react-bootstrap';
+import { Link } from 'react-router-dom';
+
+function History() {
+  const [history, setHistory] = useState([]);
+
+  useEffect(() => {
+    const savedHistory = JSON.parse(localStorage.getItem('scanHistory')) || [];
+    setHistory(savedHistory);
+  }, []);
+
+  const clearHistory = () => {
+    if (window.confirm("Are you sure you want to delete all history?")) {
+      localStorage.removeItem('scanHistory');
+      setHistory([]);
+    }
+  };
+
+  return (
+    <div className="mt-4 fade-in">
+      <div className="d-flex justify-content-between align-items-center mb-4">
+        <div>
+          <h2 className="fw-bold text-dark mb-1">Scan History</h2>
+          <p className="text-muted small mb-0">A record of all your previous scans.</p>
+        </div>
+        {history.length > 0 && (
+          <Button variant="outline-danger" size="sm" onClick={clearHistory}>Clear All History</Button>
+        )}
+      </div>
+
+      {/* Dashboard Stats */}
+      {history.length > 0 && (
+        <Row className="mb-4">
+          <Col md={4}>
+            <Card className="border-0 shadow-sm bg-primary text-white rounded-4 mb-3">
+              <Card.Body className="d-flex align-items-center justify-content-between">
+                <div>
+                  <h6 className="mb-1 text-white-50">Total Scans</h6>
+                  <h2 className="fw-bold mb-0">{history.length}</h2>
+                </div>
+                <div className="fs-1 opacity-50">📊</div>
+              </Card.Body>
+            </Card>
+          </Col>
+          <Col md={4}>
+            <Card className="border-0 shadow-sm bg-success text-white rounded-4 mb-3">
+              <Card.Body className="d-flex align-items-center justify-content-between">
+                <div>
+                  <h6 className="mb-1 text-white-50">Normal Cases</h6>
+                  <h2 className="fw-bold mb-0">{history.filter(h => h.prediction.includes('Benign') || h.prediction.includes('Normal')).length}</h2>
+                </div>
+                <div className="fs-1 opacity-50">✅</div>
+              </Card.Body>
+            </Card>
+          </Col>
+        </Row>
+      )}
+
+      {/* History Table */}
+      {history.length === 0 ? (
+        <Card className="text-center p-5 shadow-sm border-0 rounded-4">
+          <h1 className="display-4 mb-3">📭</h1>
+          <h5 className="text-muted">No scan history found.</h5>
+          <Link to="/scan" className="mt-3">
+            <Button variant="primary" className="px-4 rounded-pill shadow-sm">Start a New Scan</Button>
+          </Link>
+        </Card>
+      ) : (
+        <Card className="shadow-sm border-0 rounded-4 p-3">
+          <Table responsive hover className="align-middle mb-0">
+            <thead className="table-light">
+              <tr>
+                <th>Date & Time</th>
+                <th>Scan Type</th>
+                <th>AI Result</th>
+                <th>Confidence</th>
+                <th>Status</th>
+              </tr>
+            </thead>
+            <tbody>
+              {history.map((item) => (
+                <tr key={item.id}>
+                  <td className="fw-semibold text-muted">{item.date}</td>
+                  <td><Badge bg="secondary" className="px-2 py-1">{item.type}</Badge></td>
+                  <td className="fw-bold text-success">{item.prediction}</td>
+                  <td>{item.confidence}</td>
+                  <td><Badge bg="success" className="bg-opacity-25 text-success">Completed</Badge></td>
+                </tr>
+              ))}
+            </tbody>
+          </Table>
+        </Card>
+      )}
+    </div>
+  );
+}
+
+export default History;
