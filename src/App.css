@@ -1,3 +1,4 @@
+<<<<<<< HEAD
 /* Google Fonts import for professional typography */
 @import url('https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap');
 
@@ -80,4 +81,59 @@ body {
   width: 100%;
   border-radius: 16px;
   box-shadow: 0 10px 20px rgba(0,0,0,0.1);
+=======
+/* Table hover effect */
+.table-hover tbody tr:hover {
+  background-color: #f8fafc;
+  transition: background-color 0.2s ease;
+}
+
+/* Card transition */
+.card {
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+/* Navbar active link styling */
+.navbar-nav .nav-link.active {
+  color: #0ea5e9 !important;
+  font-weight: bold;
+}
+/* Page Fade-in Animation */
+.fade-in {
+  animation: fadeIn 0.6s ease-in-out;
+}
+
+@keyframes fadeIn {
+  from { opacity: 0; transform: translateY(10px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+/* Feature Cards Hover Effect */
+.feature-card {
+  transition: transform 0.3s ease, box-shadow 0.3s ease;
+}
+.feature-card:hover {
+  transform: translateY(-5px);
+  box-shadow: 0 .5rem 1rem rgba(0,0,0,.15)!important;
+}
+
+/* Table hover effect */
+.table-hover tbody tr:hover {
+  background-color: #f8fafc;
+  transition: background-color 0.2s ease;
+}
+
+/* Navbar active link styling */
+.navbar-nav .nav-link.active {
+  color: #0ea5e9 !important;
+  font-weight: bold;
+}
+/* Feature Cards Hover Effect */
+.feature-card {
+  transition: transform 0.3s ease, box-shadow 0.3s ease;
+}
+.feature-card:hover {
+  transform: translateY(-5px);
+  box-shadow: 0 .5rem 1rem rgba(0,0,0,.15)!important;
+>>>>>>> 3e5ae50514364522421f7a3ebc59e55eb878a717
 }
