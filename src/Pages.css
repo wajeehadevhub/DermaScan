@@ -1,0 +1,516 @@
+/* ================= Stepper (Scan) ================= */
+.stepper {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  margin-bottom: 1.75rem;
+}
+
+.step-item {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  color: #94a3b8;
+  font-weight: 600;
+  font-size: 0.9rem;
+}
+
+.step-dot {
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: rgba(148, 163, 184, 0.25);
+  color: #64748b;
+  transition: all 0.3s ease;
+}
+
+.step-item.active {
+  color: #4338ca;
+}
+
+.step-item.active .step-dot {
+  background-image: var(--grad);
+  color: #fff;
+  box-shadow: 0 6px 16px rgba(99, 102, 241, 0.4);
+}
+
+.step-item.done {
+  color: #15803d;
+}
+
+.step-item.done .step-dot {
+  background: #22c55e;
+  color: #fff;
+}
+
+.step-line {
+  flex: 1;
+  max-width: 60px;
+  height: 3px;
+  border-radius: 3px;
+  background: rgba(148, 163, 184, 0.3);
+}
+
+.step-line.done {
+  background: #22c55e;
+}
+
+@media (max-width: 575.98px) {
+  .step-label {
+    display: none;
+  }
+}
+
+/* ================= Dropzone (Scan) ================= */
+.dropzone {
+  border: 2px dashed rgba(99, 102, 241, 0.45);
+  border-radius: 1.25rem;
+  background: rgba(255, 255, 255, 0.45);
+  padding: 2.5rem 1rem;
+  text-align: center;
+  cursor: pointer;
+  transition: all 0.25s ease;
+}
+
+.dropzone:hover,
+.dropzone.over {
+  border-color: var(--brand-2);
+  background: rgba(99, 102, 241, 0.1);
+  transform: scale(1.01);
+}
+
+.dropzone-icon {
+  width: 76px;
+  height: 76px;
+  border-radius: 50%;
+  margin: 0 auto 1rem;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 2rem;
+  color: #fff;
+  background-image: var(--grad);
+  box-shadow: 0 10px 24px rgba(99, 102, 241, 0.35);
+  animation: floaty 4s ease-in-out infinite;
+}
+
+.preview-wrap {
+  position: relative;
+  border-radius: 1.25rem;
+  overflow: hidden;
+  background: rgba(15, 23, 42, 0.04);
+}
+
+.preview-wrap img {
+  width: 100%;
+  max-height: 320px;
+  object-fit: cover;
+  display: block;
+}
+
+.preview-remove {
+  position: absolute;
+  top: 12px;
+  right: 12px;
+  width: 38px;
+  height: 38px;
+  border: 0;
+  border-radius: 50%;
+  background: rgba(15, 23, 42, 0.7);
+  color: #fff;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: transform 0.2s ease, background 0.2s ease;
+}
+
+.preview-remove:hover {
+  background: #ef4444;
+  transform: rotate(90deg);
+}
+
+.scanning-overlay {
+  position: absolute;
+  inset: 0;
+  background: rgba(99, 102, 241, 0.15);
+}
+
+/* ================= Type cards (Scan) ================= */
+.type-card {
+  width: 100%;
+  height: 100%;
+  text-align: center;
+  padding: 1.1rem 0.75rem;
+  border-radius: 1.1rem;
+  background: rgba(255, 255, 255, 0.55);
+  border: 2px solid transparent;
+  box-shadow: var(--shadow-soft);
+  transition: all 0.25s ease;
+  color: var(--ink);
+}
+
+.type-card:hover {
+  transform: translateY(-4px);
+  border-color: rgba(99, 102, 241, 0.4);
+}
+
+.type-card.selected {
+  border-color: var(--brand-2);
+  background: rgba(99, 102, 241, 0.12);
+  box-shadow: 0 12px 30px rgba(99, 102, 241, 0.25);
+}
+
+.type-icon {
+  width: 50px;
+  height: 50px;
+  border-radius: 14px;
+  margin: 0 auto 0.6rem;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1.4rem;
+  background: rgba(99, 102, 241, 0.12);
+  color: var(--brand-2);
+  transition: all 0.25s ease;
+}
+
+.type-card.selected .type-icon {
+  background-image: var(--grad);
+  color: #fff;
+}
+
+/* ================= Confidence ring (Scan) ================= */
+.ring-wrap {
+  position: relative;
+  width: 160px;
+  height: 160px;
+  margin: 0 auto;
+}
+
+.ring-wrap svg {
+  transform: rotate(-90deg);
+}
+
+.ring-bg {
+  fill: none;
+  stroke: rgba(99, 102, 241, 0.15);
+  stroke-width: 12;
+}
+
+.ring-fg {
+  fill: none;
+  stroke: url(#ringGrad);
+  stroke-width: 12;
+  stroke-linecap: round;
+  transition: stroke-dashoffset 1.4s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.ring-text {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+}
+
+/* ================= Filter pills (History, Tips, FirstAid) ================= */
+.filter-pill {
+  border: 1px solid var(--glass-border);
+  background: rgba(255, 255, 255, 0.55);
+  -webkit-backdrop-filter: blur(10px);
+  backdrop-filter: blur(10px);
+  color: #475569;
+  font-weight: 600;
+  font-size: 0.9rem;
+  padding: 0.5rem 1.1rem;
+  border-radius: 50rem;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  transition: all 0.2s ease;
+}
+
+.filter-pill:hover {
+  transform: translateY(-2px);
+  color: var(--brand-2);
+}
+
+.filter-pill.active {
+  background-image: var(--grad);
+  color: #fff;
+  border-color: transparent;
+  box-shadow: 0 8px 20px rgba(99, 102, 241, 0.35);
+}
+
+.search-box {
+  position: relative;
+}
+
+.search-box svg {
+  position: absolute;
+  top: 50%;
+  left: 14px;
+  transform: translateY(-50%);
+  color: #94a3b8;
+}
+
+.search-box input {
+  padding-left: 2.6rem;
+  border-radius: 50rem;
+}
+
+/* ================= History items ================= */
+.history-item {
+  transition: transform 0.25s ease, box-shadow 0.25s ease;
+  animation: fadeInUp 0.5s ease both;
+}
+
+.history-item:hover {
+  transform: translateX(6px);
+  box-shadow: var(--shadow-hover);
+}
+
+.status-circle {
+  width: 52px;
+  height: 52px;
+  border-radius: 16px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1.4rem;
+  flex-shrink: 0;
+}
+
+.status-circle.ok {
+  background: rgba(34, 197, 94, 0.15);
+  color: #16a34a;
+}
+
+.status-circle.warn {
+  background: rgba(245, 158, 11, 0.18);
+  color: #d97706;
+}
+
+.icon-btn {
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  border: 0;
+  background: rgba(239, 68, 68, 0.1);
+  color: #ef4444;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: all 0.2s ease;
+}
+
+.icon-btn:hover {
+  background: #ef4444;
+  color: #fff;
+  transform: scale(1.1);
+}
+
+/* ================= Doctors ================= */
+.plan-pro {
+  background: linear-gradient(135deg, #06b6d4 0%, #6366f1 60%, #8b5cf6 100%) !important;
+  color: #fff;
+  border: 0 !important;
+}
+
+.slot-btn {
+  border: 1px solid rgba(99, 102, 241, 0.3);
+  background: rgba(255, 255, 255, 0.7);
+  border-radius: 50rem;
+  padding: 0.45rem 1rem;
+  font-size: 0.85rem;
+  font-weight: 600;
+  color: #475569;
+  transition: all 0.2s ease;
+}
+
+.slot-btn:hover {
+  border-color: var(--brand-2);
+  color: var(--brand-2);
+}
+
+.slot-btn.selected {
+  background-image: var(--grad);
+  color: #fff;
+  border-color: transparent;
+  box-shadow: 0 6px 16px rgba(99, 102, 241, 0.35);
+}
+
+.success-pop {
+  width: 90px;
+  height: 90px;
+  border-radius: 50%;
+  margin: 0 auto 1rem;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 2.6rem;
+  color: #fff;
+  background: linear-gradient(135deg, #22c55e, #16a34a);
+  animation: popIn 0.5s cubic-bezier(0.22, 1.4, 0.36, 1) both;
+}
+
+@keyframes popIn {
+  from { transform: scale(0); opacity: 0; }
+  to { transform: scale(1); opacity: 1; }
+}
+
+.doctor-avatar {
+  width: 84px;
+  height: 84px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 2.4rem;
+  flex-shrink: 0;
+  background: linear-gradient(135deg, rgba(6, 182, 212, 0.2), rgba(99, 102, 241, 0.25));
+}
+
+/* ================= First Aid ================= */
+.aid-step {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.9rem;
+  padding: 0.85rem 1rem;
+  border-radius: 1rem;
+  background: rgba(255, 255, 255, 0.55);
+  margin-bottom: 0.75rem;
+  transition: transform 0.2s ease;
+  animation: fadeInUp 0.5s ease both;
+}
+
+.aid-step:hover {
+  transform: translateX(6px);
+}
+
+.num-circle {
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-weight: 700;
+  font-size: 0.9rem;
+  color: #fff;
+  background-image: var(--grad);
+}
+
+.check-item {
+  display: flex;
+  align-items: center;
+  gap: 0.8rem;
+  padding: 0.8rem 1rem;
+  border-radius: 1rem;
+  background: rgba(255, 255, 255, 0.55);
+  border: 1px solid transparent;
+  margin-bottom: 0.6rem;
+  cursor: pointer;
+  width: 100%;
+  text-align: left;
+  color: var(--ink);
+  transition: all 0.2s ease;
+}
+
+.check-item:hover {
+  border-color: rgba(99, 102, 241, 0.35);
+  transform: translateX(4px);
+}
+
+.check-item.checked {
+  background: rgba(34, 197, 94, 0.12);
+  border-color: rgba(34, 197, 94, 0.35);
+}
+
+.check-box {
+  width: 26px;
+  height: 26px;
+  border-radius: 8px;
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: 2px solid #cbd5e1;
+  color: transparent;
+  transition: all 0.2s ease;
+}
+
+.check-item.checked .check-box {
+  background: #22c55e;
+  border-color: #22c55e;
+  color: #fff;
+}
+
+.check-item.checked .check-text {
+  text-decoration: line-through;
+  color: #64748b;
+}
+
+/* ================= Tips ================= */
+.tip-card {
+  position: relative;
+}
+
+.heart-btn {
+  position: absolute;
+  top: 14px;
+  right: 14px;
+  width: 42px;
+  height: 42px;
+  border-radius: 50%;
+  border: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: rgba(255, 255, 255, 0.8);
+  color: #94a3b8;
+  box-shadow: 0 4px 12px rgba(15, 23, 42, 0.1);
+  transition: all 0.25s ease;
+}
+
+.heart-btn:hover {
+  transform: scale(1.15);
+  color: #ec4899;
+}
+
+.heart-btn.liked {
+  background: #ec4899;
+  color: #fff;
+  animation: popIn 0.4s ease both;
+}
+
+.tip-circle {
+  width: 90px;
+  height: 90px;
+  border-radius: 50%;
+  margin: 0 auto 1rem;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 2.2rem;
+  background-image: var(--grad);
+  color: #fff;
+  box-shadow: 0 10px 24px rgba(99, 102, 241, 0.3);
+  transition: transform 0.3s ease;
+}
+
+.tip-card:hover .tip-circle {
+  transform: rotate(-8deg) scale(1.1);
+}
+
+.tip-of-day {
+  background: var(--grad-warm) !important;
+  color: #fff;
+  border: 0 !important;
+}

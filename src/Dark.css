@@ -1,0 +1,143 @@
+/* ================= Theme toggle button ================= */
+.theme-toggle {
+  width: 42px;
+  height: 42px;
+  border-radius: 50%;
+  border: 1px solid var(--glass-border);
+  background: var(--glass-bg);
+  -webkit-backdrop-filter: blur(10px);
+  backdrop-filter: blur(10px);
+  color: var(--ink);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1.1rem;
+  transition: transform 0.3s ease, box-shadow 0.3s ease;
+}
+
+.theme-toggle:hover {
+  transform: rotate(25deg) scale(1.1);
+  box-shadow: var(--shadow-hover);
+}
+
+/* ================= Toast colour ================= */
+:root {
+  --toast-bg: rgba(255, 255, 255, 0.92);
+}
+
+/* ================= Chart legend dots ================= */
+.legend-dot {
+  display: inline-block;
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  margin-right: 0.4rem;
+}
+
+/* ================= DARK MODE ================= */
+[data-theme='dark'] {
+  --ink: #e2e8f0;
+  --glass-bg: rgba(30, 41, 59, 0.55);
+  --glass-border: rgba(148, 163, 184, 0.18);
+  --shadow-soft: 0 12px 40px rgba(0, 0, 0, 0.35);
+  --shadow-hover: 0 22px 50px rgba(99, 102, 241, 0.35);
+  --toast-bg: rgba(30, 41, 59, 0.92);
+}
+
+[data-theme='dark'] body {
+  background: linear-gradient(135deg, #0b1120 0%, #111827 50%, #1e1b4b 100%);
+  background-attachment: fixed;
+}
+
+[data-theme='dark'] .blob {
+  opacity: 0.28;
+}
+
+[data-theme='dark'] .app-navbar {
+  background: rgba(15, 23, 42, 0.6) !important;
+}
+
+[data-theme='dark'] .app-footer {
+  background: rgba(15, 23, 42, 0.6);
+  color: #94a3b8;
+}
+
+[data-theme='dark'] .text-dark {
+  color: #f1f5f9 !important;
+}
+
+[data-theme='dark'] .badge.text-dark {
+  color: #1e293b !important;
+}
+
+[data-theme='dark'] .bg-white {
+  background-color: rgba(255, 255, 255, 0.07) !important;
+}
+
+[data-theme='dark'] .pill-badge {
+  color: #a5b4fc;
+}
+
+[data-theme='dark'] .chip-1 {
+  color: #a5b4fc;
+}
+
+[data-theme='dark'] .chip-2 {
+  color: #67e8f9;
+}
+
+[data-theme='dark'] .step-item.active {
+  color: #a5b4fc;
+}
+
+[data-theme='dark'] .form-control,
+[data-theme='dark'] .form-select {
+  background-color: rgba(15, 23, 42, 0.6);
+  border-color: rgba(148, 163, 184, 0.25);
+  color: var(--ink);
+}
+
+[data-theme='dark'] .btn-outline-dark {
+  color: #e2e8f0;
+  border-color: #64748b;
+  background: transparent;
+}
+
+[data-theme='dark'] .btn-outline-dark:hover {
+  background: #e2e8f0;
+  color: #0f172a;
+}
+
+[data-theme='dark'] .modal-content {
+  background: rgba(15, 23, 42, 0.9);
+}
+
+[data-theme='dark'] .filter-pill:not(.active) {
+  background: rgba(30, 41, 59, 0.6);
+  color: #cbd5e1;
+}
+
+[data-theme='dark'] .type-card:not(.selected) {
+  background: rgba(30, 41, 59, 0.6);
+}
+
+[data-theme='dark'] .check-item:not(.checked) {
+  background: rgba(30, 41, 59, 0.6);
+}
+
+[data-theme='dark'] .aid-step {
+  background: rgba(30, 41, 59, 0.6);
+}
+
+[data-theme='dark'] .dropzone:not(:hover):not(.over) {
+  background: rgba(30, 41, 59, 0.45);
+}
+
+[data-theme='dark'] .slot-btn:not(.selected) {
+  background: rgba(30, 41, 59, 0.7);
+  color: #cbd5e1;
+}
+
+[data-theme='dark'] .heart-btn:not(.liked) {
+  background: rgba(30, 41, 59, 0.8);
+}

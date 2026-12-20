@@ -1,61 +1,134 @@
-<<<<<<< HEAD
-import React, { useState } from 'react';
-import { Card, Form, Button, Spinner, Badge, Alert, Row, Col } from 'react-bootstrap';
+import React, { useState, useEffect, useRef } from 'react';
+import { Card, Button, Alert, Row, Col, Badge } from 'react-bootstrap';
 import { useNavigate } from 'react-router-dom';
+import {
+  FiUploadCloud,
+  FiCheck,
+  FiAlertCircle,
+  FiRefreshCw,
+  FiPrinter,
+  FiClock,
+  FiSun,
+  FiMaximize,
+  FiCamera,
+  FiX,
+  FiThermometer,
+  FiShield,
+} from 'react-icons/fi';
+
+const types = [
+  { key: 'skin_lesion', title: 'Skin Lesion / Mole', sub: 'Daag, til ya naya nishan', icon: <FiAlertCircle /> },
+  { key: 'rash', title: 'Rash / Irritation', sub: 'Kharish, laali ya allergy', icon: <FiThermometer /> },
+  { key: 'general', title: 'General Screening', sub: 'Overall skin check', icon: <FiShield /> },
+];
+
+const guidance = {
+  skin_lesion: [
+    'Do not scratch or pick at the lesion.',
+    'Protect the area from direct sunlight.',
+    'Consult a doctor immediately if size or color changes rapidly.',
+  ],
+  rash: [
+    'Avoid washing the area with harsh soaps.',
+    'Do not scratch to prevent infection.',
+    'Apply a mild moisturizer or a doctor-prescribed cream.',
+  ],
+  general: [
+    'Wash your face twice daily with a mild cleanser.',
+    'Drink plenty of water to keep your skin hydrated.',
+    'Use sunscreen (SPF 30+) when going outside.',
+  ],
+};
+
+const stages = [
+  { at: 0, text: 'Uploading image...' },
+  { at: 25, text: 'Detecting skin area...' },
+  { at: 55, text: 'Running AI model...' },
+  { at: 85, text: 'Preparing your report...' },
+];
+
+// Animated circular confidence meter
+function ConfidenceRing({ value }) {
+  const [shown, setShown] = useState(0);
+  const radius = 64;
+  const circumference = 2 * Math.PI * radius;
+
+  useEffect(() => {
+    const t = setTimeout(() => setShown(value), 150);
+    return () => clearTimeout(t);
+  }, [value]);
+
+  return (
+    <div className="ring-wrap">
+      <svg width="160" height="160" viewBox="0 0 160 160">
+        <defs>
+          <linearGradient id="ringGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+            <stop offset="0%" stopColor="#06b6d4" />
+            <stop offset="100%" stopColor="#6366f1" />
+          </linearGradient>
+        </defs>
+        <circle className="ring-bg" cx="80" cy="80" r={radius} />
+        <circle
+          className="ring-fg"
+          cx="80"
+          cy="80"
+          r={radius}
+          strokeDasharray={circumference}
+          strokeDashoffset={circumference * (1 - shown / 100)}
+        />
+      </svg>
+      <div className="ring-text">
+        <span className="fs-2 fw-bold gradient-text">{value.toFixed(1)}%</span>
+        <small className="text-muted">Confidence</small>
+      </div>
+    </div>
+  );
+}
 
 function Scan() {
-  const [image, setImage] = useState(null);
+  const [file, setFile] = useState(null);
   const [preview, setPreview] = useState(null);
   const [scanType, setScanType] = useState('');
-  const [loading, setLoading] = useState(false);
+  const [dragOver, setDragOver] = useState(false);
+  const [phase, setPhase] = useState('form'); // form | scanning | result
+  const [progress, setProgress] = useState(0);
   const [result, setResult] = useState(null);
-  
+  const [error, setError] = useState('');
+
+  const inputRef = useRef(null);
   const navigate = useNavigate();
 
-  const handleImageChange = (e) => {
-    const file = e.target.files[0];
-    if (file) {
-      setImage(file);
-      setPreview(URL.createObjectURL(file));
-    }
-  };
+  const currentStep = phase === 'result' ? 3 : file ? 2 : 1;
 
-  const handleSubmit = async (e) => {
-    e.preventDefault();
-    if (!image || !scanType) return alert("Please select an image and scan type!");
-
-    setLoading(true);
-    setResult(null);
-
-    if (image.size < 20000) { 
-      setTimeout(() => {
-        setLoading(false);
-        alert("⚠️ Image is too small. Please upload a clear photo.");
-      }, 1500);
+  const handleFile = (f) => {
+    if (!f) return;
+    if (!f.type.startsWith('image/')) {
+      setError('Please upload an image file (JPG or PNG).');
       return;
     }
+    if (f.size < 20000) {
+      setError('Image is too small. Please upload a clear, high quality photo.');
+      return;
+    }
+    if (f.size > 10 * 1024 * 1024) {
+      setError('Image is too large. Please upload a photo under 10 MB.');
+      return;
+    }
+    setError('');
+    setFile(f);
+    setPreview(URL.createObjectURL(f));
+  };
 
-    setTimeout(() => {
-      let fakePrediction = "";
-      let fakeConfidence = "";
-      const randomVal = Math.random();
+  const removeFile = () => {
+    setFile(null);
+    setPreview(null);
+    if (inputRef.current) inputRef.current.value = '';
+  };
 
-      if (scanType === 'skin_lesion') {
-        fakePrediction = randomVal > 0.5 ? "Melanocytic Nevus" : "Benign Keratosis";
-        fakeConfidence = (85 + Math.random() * 10).toFixed(1) + "%";
-      } else if (scanType === 'rash') {
-        fakePrediction = randomVal > 0.5 ? "Eczema (Dermatitis)" : "Contact Allergic Rash";
-        fakeConfidence = (80 + Math.random() * 15).toFixed(1) + "%";
-      } else {
-        fakePrediction = "Healthy Skin (No Issues)";
-        fakeConfidence = (95 + Math.random() * 4).toFixed(1) + "%";
-      }
-
-      const demoResult = { prediction: fakePrediction, confidence: fakeConfidence };
-      setResult(demoResult);
-      saveToHistory(demoResult, scanType);
-      setLoading(false);
-    }, 2000);
+  const handleDrop = (e) => {
+    e.preventDefault();
+    setDragOver(false);
+    handleFile(e.dataTransfer.files[0]);
   };
 
   const saveToHistory = (res, type) => {
@@ -64,96 +137,298 @@ function Scan() {
       date: new Date().toLocaleString(),
       type: type === 'skin_lesion' ? 'Skin Lesion' : type === 'rash' ? 'Rash' : 'General',
       prediction: res.prediction,
-      confidence: res.confidence
+      confidence: res.confidence,
     };
-    const existingHistory = JSON.parse(localStorage.getItem('scanHistory')) || [];
-    existingHistory.unshift(newScan);
-    localStorage.setItem('scanHistory', JSON.stringify(existingHistory));
+    let existing = [];
+    try {
+      existing = JSON.parse(localStorage.getItem('scanHistory')) || [];
+    } catch (err) {
+      existing = [];
+    }
+    existing.unshift(newScan);
+    localStorage.setItem('scanHistory', JSON.stringify(existing));
   };
 
+  const finishScan = () => {
+    // Demo prediction (replace with real model / backend later)
+    const r = Math.random();
+    let prediction = '';
+    let conf = 0;
+
+    if (scanType === 'skin_lesion') {
+      prediction = r > 0.5 ? 'Melanocytic Nevus' : 'Benign Keratosis';
+      conf = 85 + Math.random() * 10;
+    } else if (scanType === 'rash') {
+      prediction = r > 0.5 ? 'Eczema (Dermatitis)' : 'Contact Allergic Rash';
+      conf = 80 + Math.random() * 15;
+    } else {
+      prediction = 'Healthy Skin (No Issues)';
+      conf = 95 + Math.random() * 4;
+    }
+
+    const res = { prediction, confidence: conf.toFixed(1) + '%', value: conf };
+    setResult(res);
+    saveToHistory(res, scanType);
+    setPhase('result');
+  };
+
+  const startScan = () => {
+    if (!file) {
+      setError('Please upload a photo first.');
+      return;
+    }
+    if (!scanType) {
+      setError('Please select what you are checking.');
+      return;
+    }
+    setError('');
+    setProgress(0);
+    setPhase('scanning');
+  };
+
+  // Scanning progress animation
+  useEffect(() => {
+    if (phase !== 'scanning') return undefined;
+    let p = 0;
+    const id = setInterval(() => {
+      p += 2;
+      setProgress(p);
+      if (p >= 100) {
+        clearInterval(id);
+        finishScan();
+      }
+    }, 60);
+    return () => clearInterval(id);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [phase]);
+
+  const resetScan = () => {
+    removeFile();
+    setScanType('');
+    setResult(null);
+    setProgress(0);
+    setError('');
+    setPhase('form');
+  };
+
+  const stageText = [...stages].reverse().find((s) => progress >= s.at).text;
+
   return (
-    <div className="fade-in mt-4">
-      <Row className="justify-content-center">
-        {/* Left Side: Upload Form */}
-        <Col lg={7} className="mb-4">
-          <Card className="premium-card border-0 p-4 p-md-5">
-            <h2 className="fw-bold mb-2 text-center" style={{ color: '#0f172a' }}>AI Skin Analysis</h2>
-            <p className="text-muted text-center mb-4">Upload a clear photo of the affected skin area.</p>
+    <div className="fade-in">
+      <div className="text-center mb-4">
+        <h2 className="fw-bold display-6">
+          AI <span className="gradient-text">Skin Analysis</span>
+        </h2>
+        <p className="text-muted mb-0">Upload a clear photo and get an instant screening.</p>
+      </div>
 
-            {!loading && !result && (
-              <Form onSubmit={handleSubmit}>
-                <Form.Group className="mb-4">
-                  <Form.Label className="fw-bold text-secondary">1. Upload Image</Form.Label>
-                  <Form.Control type="file" accept="image/*" onChange={handleImageChange} required className="form-control-lg" />
-                </Form.Group>
+      {/* ---------- Stepper ---------- */}
+      <div className="stepper">
+        {['Upload', 'Select Type', 'Result'].map((label, i) => {
+          const n = i + 1;
+          const state = n < currentStep ? 'done' : n === currentStep ? 'active' : '';
+          return (
+            <React.Fragment key={label}>
+              <div className={`step-item ${state}`}>
+                <span className="step-dot">{state === 'done' ? <FiCheck /> : n}</span>
+                <span className="step-label">{label}</span>
+              </div>
+              {i < 2 && <span className={`step-line ${n < currentStep ? 'done' : ''}`} />}
+            </React.Fragment>
+          );
+        })}
+      </div>
 
-                {preview && (
-                  <div className="text-center mb-4">
-                    <img src={preview} alt="Preview" className="custom-preview" />
+      <Row className="g-4 justify-content-center">
+        {/* ---------- Main card ---------- */}
+        <Col xs={12} lg={8}>
+          <Card className="border-0 p-3 p-md-4">
+            {error && (
+              <Alert variant="danger" dismissible onClose={() => setError('')} className="border-0 shadow-sm">
+                <FiAlertCircle className="me-2" />
+                {error}
+              </Alert>
+            )}
+
+            {/* ----- FORM ----- */}
+            {phase === 'form' && (
+              <>
+                <h5 className="fw-bold mb-3">1. Upload Image</h5>
+
+                {!preview ? (
+                  <div
+                    className={`dropzone mb-4 ${dragOver ? 'over' : ''}`}
+                    onClick={() => inputRef.current.click()}
+                    onDragOver={(e) => {
+                      e.preventDefault();
+                      setDragOver(true);
+                    }}
+                    onDragLeave={() => setDragOver(false)}
+                    onDrop={handleDrop}
+                  >
+                    <div className="dropzone-icon">
+                      <FiUploadCloud />
+                    </div>
+                    <h5 className="fw-bold mb-1">Drag &amp; drop your photo here</h5>
+                    <p className="text-muted mb-3">or click to browse from your device</p>
+                    <Button variant="primary" className="px-4" onClick={(e) => e.stopPropagation() || inputRef.current.click()}>
+                      Choose Photo
+                    </Button>
+                    <div className="small text-muted mt-3">JPG or PNG, up to 10 MB</div>
+                  </div>
+                ) : (
+                  <div className="preview-wrap mb-4">
+                    <img src={preview} alt="Preview" />
+                    <button type="button" className="preview-remove" onClick={removeFile} aria-label="Remove photo">
+                      <FiX />
+                    </button>
                   </div>
                 )}
 
-                <Form.Group className="mb-5">
-                  <Form.Label className="fw-bold text-secondary">2. Select Concern Type</Form.Label>
-                  <Form.Select size="lg" value={scanType} onChange={(e) => setScanType(e.target.value)} required>
-                    <option value="" disabled>What are you checking?</option>
-                    <option value="skin_lesion">Skin Lesion / Mole (Daag)</option>
-                    <option value="rash">Rash / Irritation (Kharish)</option>
-                    <option value="general">General Skin Screening</option>
-                  </Form.Select>
-                </Form.Group>
+                <input
+                  ref={inputRef}
+                  type="file"
+                  accept="image/*"
+                  hidden
+                  onChange={(e) => handleFile(e.target.files[0])}
+                />
 
-                <Button variant="primary" type="submit" className="w-100 py-3 fw-bold fs-5 shadow-lg">
-                  Analyze Now
-                </Button>
-              </Form>
+                <h5 className="fw-bold mb-3">2. What are you checking?</h5>
+                <Row className="g-3 mb-4">
+                  {types.map((t) => (
+                    <Col xs={12} sm={4} key={t.key}>
+                      <button
+                        type="button"
+                        className={`type-card ${scanType === t.key ? 'selected' : ''}`}
+                        onClick={() => setScanType(t.key)}
+                      >
+                        <div className="type-icon">{t.icon}</div>
+                        <div className="fw-bold">{t.title}</div>
+                        <small className="text-muted">{t.sub}</small>
+                      </button>
+                    </Col>
+                  ))}
+                </Row>
+
+                <div className="d-grid">
+                  <Button variant="primary" size="lg" className="py-3" onClick={startScan}>
+                    Analyze Now
+                  </Button>
+                </div>
+              </>
             )}
 
-            {loading && (
-              <div className="text-center py-5">
-                <Spinner animation="border" variant="primary" style={{ width: '5rem', height: '5rem', borderWidth: '0.4rem' }} />
-                <h3 className="mt-4 fw-bold text-dark">Analyzing...</h3>
-                <p className="text-muted">Our AI model is processing your image securely.</p>
+            {/* ----- SCANNING ----- */}
+            {phase === 'scanning' && (
+              <div className="text-center py-3">
+                <div className="preview-wrap mb-4 mx-auto" style={{ maxWidth: '420px' }}>
+                  <img src={preview} alt="Scanning" />
+                  <div className="scanning-overlay">
+                    <span className="scan-line" />
+                  </div>
+                </div>
+                <h4 className="fw-bold mb-1">{stageText}</h4>
+                <p className="text-muted mb-3">Please wait, this takes a few seconds.</p>
+                <div className="progress mx-auto" style={{ height: '14px', maxWidth: '420px' }}>
+                  <div className="progress-bar" style={{ width: `${progress}%` }} />
+                </div>
+                <div className="fw-bold mt-2 gradient-text fs-4">{progress}%</div>
               </div>
             )}
 
-            {result && (
+            {/* ----- RESULT ----- */}
+            {phase === 'result' && result && (
               <div className="text-center fade-in">
-                <div className="bg-success bg-opacity-10 p-5 rounded-4 mb-4 border border-success border-opacity-25">
-                  <h1 className="display-3 mb-3">🩺</h1>
-                  <Badge bg="success" className="px-4 py-2 rounded-pill fs-6 mb-3 shadow-sm">Confidence: {result.confidence}</Badge>
-                  <h2 className="fw-bold text-success mb-1">{result.prediction}</h2>
-                </div>
+                <ConfidenceRing value={result.value} />
+                <Badge bg="success" className="px-3 py-2 rounded-pill my-3">
+                  <FiCheck className="me-1" /> Analysis Complete
+                </Badge>
+                <h2 className="fw-bold gradient-text mb-1">{result.prediction}</h2>
+                <p className="text-muted mb-4">Based on the uploaded image (demo prediction).</p>
+
+                <Card className="border-0 text-start mb-4">
+                  <Card.Body>
+                    <h5 className="fw-bold mb-3">First-Aid &amp; Guidance</h5>
+                    <ul className="mb-0">
+                      {guidance[scanType].map((tip, i) => (
+                        <li key={i} className="mb-2">{tip}</li>
+                      ))}
+                    </ul>
+                  </Card.Body>
+                </Card>
 
                 <Alert variant="warning" className="border-0 shadow-sm text-start">
-                  <h5 className="fw-bold mb-2">⚠️ Medical Disclaimer</h5>
+                  <h6 className="fw-bold mb-2">Medical Disclaimer</h6>
                   <p className="small mb-0">
-                    <strong>This is an AI screening tool only, not a substitute for professional medical advice.</strong> Please consult a certified dermatologist immediately for a confirmed diagnosis.
+                    <strong>This is an AI screening tool only, not a substitute for professional medical advice.</strong>{' '}
+                    Please consult a certified dermatologist for a confirmed diagnosis.
                   </p>
                 </Alert>
 
-                <div className="d-flex gap-3 mt-4">
-                  <Button variant="outline-dark" className="w-50 py-2 fw-bold" onClick={() => window.print()}>Print Report</Button>
-                  <Button variant="primary" className="w-50 py-2 fw-bold" onClick={() => navigate('/history')}>View History</Button>
-                </div>
+                <Row className="g-2 mt-3">
+                  <Col xs={12} sm={4}>
+                    <Button variant="outline-primary" className="w-100" onClick={resetScan}>
+                      <FiRefreshCw className="me-2" />
+                      Scan Again
+                    </Button>
+                  </Col>
+                  <Col xs={12} sm={4}>
+                    <Button variant="outline-dark" className="w-100" onClick={() => window.print()}>
+                      <FiPrinter className="me-2" />
+                      Print Report
+                    </Button>
+                  </Col>
+                  <Col xs={12} sm={4}>
+                    <Button variant="primary" className="w-100" onClick={() => navigate('/history')}>
+                      <FiClock className="me-2" />
+                      View History
+                    </Button>
+                  </Col>
+                </Row>
               </div>
             )}
           </Card>
         </Col>
 
-        {/* Right Side: Instructions Panel */}
-        <Col lg={4} className="mb-4">
-          <Card className="premium-card border-0 p-4 h-100 bg-primary bg-opacity-10">
-            <h4 className="fw-bold text-primary mb-4">📋 Instructions</h4>
-            <ul className="list-unstyled text-secondary">
-              <li className="mb-3 d-flex"><span className="me-2 text-primary">✔</span> Ensure the photo is taken in bright, natural light.</li>
-              <li className="mb-3 d-flex"><span className="me-2 text-primary">✔</span> Keep the camera steady to avoid blurry images.</li>
-              <li className="mb-3 d-flex"><span className="me-2 text-primary">✔</span> Get close to the affected area for better accuracy.</li>
-              <li className="mb-3 d-flex"><span className="me-2 text-primary">✔</span> Do not apply any filters or edit the photo.</li>
-            </ul>
-            <div className="mt-auto p-3 bg-white rounded-3 shadow-sm border">
-              <h6 className="fw-bold text-dark mb-1">🔒 Privacy Guaranteed</h6>
-              <p className="small text-muted mb-0">Your images are processed securely and are never shared with third parties.</p>
+        {/* ---------- Tips panel ---------- */}
+        <Col xs={12} lg={4}>
+          <Card className="border-0 p-4 h-100">
+            <h5 className="fw-bold mb-4">Photo Tips</h5>
+            <div className="d-flex align-items-start mb-3">
+              <span className="icon-box me-3" style={{ width: 46, height: 46, fontSize: '1.2rem', borderRadius: 14 }}>
+                <FiSun />
+              </span>
+              <div>
+                <div className="fw-semibold">Good lighting</div>
+                <small className="text-muted">Take the photo in bright, natural light.</small>
+              </div>
+            </div>
+            <div className="d-flex align-items-start mb-3">
+              <span className="icon-box warm me-3" style={{ width: 46, height: 46, fontSize: '1.2rem', borderRadius: 14 }}>
+                <FiMaximize />
+              </span>
+              <div>
+                <div className="fw-semibold">Get close</div>
+                <small className="text-muted">Fill the frame with the affected area.</small>
+              </div>
+            </div>
+            <div className="d-flex align-items-start mb-4">
+              <span className="icon-box me-3" style={{ width: 46, height: 46, fontSize: '1.2rem', borderRadius: 14 }}>
+                <FiCamera />
+              </span>
+              <div>
+                <div className="fw-semibold">Keep it steady</div>
+                <small className="text-muted">No blur and no filters or edits.</small>
+              </div>
+            </div>
+            <div className="p-3 rounded-4 bg-white bg-opacity-50 mt-auto">
+              <div className="fw-bold mb-1">
+                <FiShield className="me-2 text-primary" />
+                Privacy
+              </div>
+              <small className="text-muted">
+                Your image stays in your browser and is not shared with third parties.
+              </small>
             </div>
           </Card>
         </Col>
@@ -162,170 +437,4 @@ function Scan() {
   );
 }
 
-=======
-import React, { useState } from 'react';
-import axios from 'axios';
-import { Card, Form, Button, Spinner, Badge, Alert } from 'react-bootstrap';
-import { useNavigate } from 'react-router-dom';
-
-function Scan() {
-  const [image, setImage] = useState(null);
-  const [preview, setPreview] = useState(null);
-  const [scanType, setScanType] = useState('');
-  const [loading, setLoading] = useState(false);
-  const [result, setResult] = useState(null);
-  
-  const navigate = useNavigate();
-
-  const handleImageChange = (e) => {
-    const file = e.target.files[0];
-    if (file) {
-      setImage(file);
-      setPreview(URL.createObjectURL(file));
-    }
-  };
-
-  const handleSubmit = async (e) => {
-    e.preventDefault();
-    if (!image || !scanType) return alert("Please select an image and scan type!");
-
-    setLoading(true);
-    setResult(null);
-
-    // Dummy API Call (Replace with real backend URL later)
-    setTimeout(() => {
-      const demoResult = { prediction: "Benign (Normal)", confidence: "95%" };
-      setResult(demoResult);
-      saveToHistory(demoResult, scanType);
-      setLoading(false);
-    }, 2000);
-  };
-
-  const saveToHistory = (res, type) => {
-    const newScan = {
-      id: Date.now(),
-      date: new Date().toLocaleString(),
-      type: type === 'skin_lesion' ? 'Skin Lesion' : type === 'rash' ? 'Rash' : 'General Screening',
-      prediction: res.prediction,
-      confidence: res.confidence
-    };
-    const existingHistory = JSON.parse(localStorage.getItem('scanHistory')) || [];
-    existingHistory.unshift(newScan);
-    localStorage.setItem('scanHistory', JSON.stringify(existingHistory));
-  };
-
-  return (
-    <div className="d-flex justify-content-center mt-4 fade-in">
-      <Card className="shadow-lg border-0 rounded-4" style={{ width: '100%', maxWidth: '550px' }}>
-        <Card.Body className="p-4 p-md-5">
-          <h3 className="text-center mb-2 text-primary fw-bold">🔬 New Skin Scan</h3>
-          <p className="text-center text-muted mb-4">Upload a clear photo of your skin concern.</p>
-
-          {!loading && !result && (
-            <Form onSubmit={handleSubmit}>
-              <Form.Group className="mb-3">
-                <Form.Label className="fw-semibold">Upload Image</Form.Label>
-                <Form.Control type="file" accept="image/*" onChange={handleImageChange} required />
-              </Form.Group>
-
-              {preview && (
-                <div className="text-center mb-3">
-                  <img src={preview} alt="Preview" className="img-fluid rounded shadow-sm custom-preview" />
-                </div>
-              )}
-
-              <Form.Group className="mb-4">
-                <Form.Label className="fw-semibold">Scan Type</Form.Label>
-                <Form.Select value={scanType} onChange={(e) => setScanType(e.target.value)} required>
-                  <option value="" disabled>Select an option...</option>
-                  <option value="skin_lesion">Skin Lesion</option>
-                  <option value="rash">Rash / Irritation</option>
-                  <option value="general">General Screening</option>
-                </Form.Select>
-              </Form.Group>
-
-              <Button variant="primary" type="submit" className="w-100 py-2 fw-bold rounded-3 shadow-sm">
-                Analyze Image Now
-              </Button>
-            </Form>
-          )}
-
-          {loading && (
-            <div className="text-center py-5">
-              <Spinner animation="border" variant="primary" style={{ width: '4rem', height: '4rem' }} />
-              <h5 className="mt-4 fw-bold text-dark">Analyzing Image...</h5>
-              <p className="text-muted small">Our AI model is reviewing your skin. Please wait...</p>
-            </div>
-          )}
-
-          {result && (
-            <div className="text-center fade-in">
-              <div className="bg-success bg-opacity-10 p-4 rounded-4 mb-4">
-                <h1 className="display-4">🩺</h1>
-                <h4 className="fw-bold text-success mb-2">Analysis Complete</h4>
-                <Badge bg="success" className="px-3 py-2 rounded-pill fs-6 mb-3">
-                  Confidence: {result.confidence}
-                </Badge>
-                <h3 className="fw-bold text-dark mb-1">{result.prediction}</h3>
-                <p className="text-muted small">Based on the uploaded image.</p>
-              </div>
-
-              <div className="text-start mb-4">
-                <h5 className="fw-bold mb-3">📋 First-Aid & Guidance</h5>
-                
-                {scanType === 'skin_lesion' && (
-                  <div className="alert alert-info border-0 shadow-sm">
-                    <h6 className="fw-bold text-dark">Recommended Actions:</h6>
-                    <ul className="mb-0 small">
-                      <li>Do not scratch or pick at the lesion.</li>
-                      <li>Protect the area from direct sunlight.</li>
-                      <li>Consult a doctor immediately if the size or color changes rapidly.</li>
-                    </ul>
-                  </div>
-                )}
-
-                {scanType === 'rash' && (
-                  <div className="alert alert-info border-0 shadow-sm">
-                    <h6 className="fw-bold text-dark">Recommended Actions:</h6>
-                    <ul className="mb-0 small">
-                      <li>Avoid washing the area with harsh soaps.</li>
-                      <li>Do not scratch to prevent infection.</li>
-                      <li>Apply a mild moisturizer or prescribed cream.</li>
-                    </ul>
-                  </div>
-                )}
-
-                {scanType === 'general' && (
-                  <div className="alert alert-info border-0 shadow-sm">
-                    <h6 className="fw-bold text-dark">Recommended Actions:</h6>
-                    <ul className="mb-0 small">
-                      <li>Keep your skin clean and wash your face twice daily.</li>
-                      <li>Drink plenty of water to keep your skin hydrated.</li>
-                    </ul>
-                  </div>
-                )}
-              </div>
-
-              <Alert variant="warning" className="border-0 shadow-sm text-start">
-                <h6 className="fw-bold mb-2">⚠️ Important Medical Disclaimer</h6>
-                <p className="small mb-0">
-                  <strong>This is an AI screening tool only, not a substitute for professional medical advice.</strong> 
-                  If you are experiencing pain, discomfort, or uncertainty, <em>please consult a certified dermatologist immediately</em>. Relying solely on this tool for medical decisions can be dangerous.
-                </p>
-              </Alert>
-
-              <div className="d-flex gap-2 mt-4">
-                <Button variant="outline-primary" className="w-50" onClick={() => window.print()}>Print Report</Button>
-                <Button variant="primary" className="w-50" onClick={() => navigate('/history')}>View History</Button>
-              </div>
-            </div>
-          )}
-
-        </Card.Body>
-      </Card>
-    </div>
-  );
-}
-
->>>>>>> 3e5ae50514364522421f7a3ebc59e55eb878a717
 export default Scan;

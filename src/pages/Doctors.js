@@ -1,174 +1,287 @@
-<<<<<<< HEAD
-import React from 'react';
-import { Container, Row, Col, Card, Button, Badge } from 'react-bootstrap';
+import React, { useState } from 'react';
+import { Row, Col, Card, Button, Badge, Modal, Form } from 'react-bootstrap';
+import {
+  FiCheck,
+  FiX,
+  FiStar,
+  FiVideo,
+  FiFileText,
+  FiAward,
+  FiCalendar,
+  FiClock,
+  FiUser,
+} from 'react-icons/fi';
+import { Reveal } from '../components/Effects';
+
+const doctors = [
+  { id: 1, name: 'Dr. Ayesha Khan', role: 'Dermatologist', exp: '10+ Yrs Exp', icon: '👩‍⚕️' },
+  { id: 2, name: 'Dr. Ahmed Ali', role: 'Skin Specialist', exp: '8+ Yrs Exp', icon: '👨‍⚕️' },
+];
+
+const slots = ['10:00 AM', '11:30 AM', '2:00 PM', '4:30 PM', '7:00 PM'];
+
+const freeFeatures = [
+  { text: 'Unlimited AI Skin Scans', included: true },
+  { text: 'Basic First Aid Guidance', included: true },
+  { text: 'Save Scan History (Local)', included: true },
+  { text: 'Video Consultation', included: false },
+  { text: 'Prescription Downloads', included: false },
+];
+
+const proFeatures = [
+  'Everything in Standard',
+  'Direct Video Consultation',
+  'Prescription PDF Download',
+  'Priority Doctor Support',
+  'Detailed AI Reports',
+];
 
 function Doctors() {
+  const [yearly, setYearly] = useState(false);
+  const [showModal, setShowModal] = useState(false);
+  const [doctor, setDoctor] = useState(null);
+  const [name, setName] = useState('');
+  const [date, setDate] = useState('');
+  const [slot, setSlot] = useState('');
+  const [formError, setFormError] = useState('');
+  const [booked, setBooked] = useState(false);
+
+  const today = new Date().toISOString().split('T')[0];
+
+  const openBooking = (d) => {
+    setDoctor(d);
+    setName('');
+    setDate('');
+    setSlot('');
+    setFormError('');
+    setBooked(false);
+    setShowModal(true);
+  };
+
+  const confirmBooking = (e) => {
+    e.preventDefault();
+    if (!name.trim() || !date || !slot) {
+      setFormError('Please enter your name, pick a date and a time slot.');
+      return;
+    }
+    setFormError('');
+    setBooked(true);
+  };
+
   return (
-    <div className="fade-in mt-4">
+    <div className="fade-in">
+      {/* ---------- Header ---------- */}
       <div className="text-center mb-5">
-        <h2 className="fw-bold display-5" style={{ color: '#0f172a' }}>Consult a Specialist</h2>
-        <p className="text-muted lead">Book appointments with top certified dermatologists.</p>
+        <h2 className="fw-bold display-6">
+          Consult a <span className="gradient-text">Specialist</span>
+        </h2>
+        <p className="text-muted lead mb-0">Book appointments with certified dermatologists.</p>
       </div>
 
-      <Row className="justify-content-center mb-5">
-        {/* Free Plan */}
-        <Col md={8} lg={5} className="mb-4">
-          <Card className="premium-card border-0 h-100 text-center p-4">
-            <Card.Body>
-              <h4 className="fw-bold mb-3 text-secondary">Standard</h4>
-              <h1 className="display-4 fw-bold text-dark mb-3">Free</h1>
-              <p className="text-muted mb-4">Essential skin care features for everyone.</p>
-              <ul className="list-unstyled text-start mb-5 text-secondary">
-                <li className="mb-3"><span className="text-success me-2">✔</span> Unlimited AI Skin Scans</li>
-                <li className="mb-3"><span className="text-success me-2">✔</span> Basic First Aid Guidance</li>
-                <li className="mb-3"><span className="text-success me-2">✔</span> Save Scan History (Local)</li>
-                <li className="mb-3 text-muted"><span className="text-danger me-2">✖</span> Video Consultation</li>
-                <li className="mb-3 text-muted"><span className="text-danger me-2">✖</span> Prescription Downloads</li>
-              </ul>
-              <Button variant="outline-dark" className="w-100 rounded-pill py-2 mt-auto fw-bold">Current Plan</Button>
-            </Card.Body>
-          </Card>
+      {/* ---------- Billing toggle ---------- */}
+      <div className="d-flex justify-content-center align-items-center gap-3 mb-4">
+        <span className={`fw-semibold ${!yearly ? 'text-dark' : 'text-muted'}`}>Monthly</span>
+        <Form.Check
+          type="switch"
+          id="billing-switch"
+          checked={yearly}
+          onChange={(e) => setYearly(e.target.checked)}
+          className="fs-4 mb-0"
+          aria-label="Toggle yearly billing"
+        />
+        <span className={`fw-semibold ${yearly ? 'text-dark' : 'text-muted'}`}>
+          Yearly{' '}
+          <Badge bg="success" className="rounded-pill ms-1">Save 2 months</Badge>
+        </span>
+      </div>
+
+      {/* ---------- Pricing ---------- */}
+      <Row className="g-4 justify-content-center mb-5 pt-3">
+        <Col xs={12} md={6} lg={5}>
+          <Reveal className="h-100">
+            <Card className="premium-card border-0 h-100 text-center p-3 p-md-4">
+              <Card.Body className="d-flex flex-column">
+                <h4 className="fw-bold mb-3 text-secondary">Standard</h4>
+                <h1 className="display-4 fw-bold mb-3">Free</h1>
+                <p className="text-muted mb-4">Essential skin care features for everyone.</p>
+
+                <ul className="list-unstyled text-start mb-4">
+                  {freeFeatures.map((f, i) => (
+                    <li key={i} className={`mb-3 d-flex align-items-center ${f.included ? '' : 'text-muted'}`}>
+                      <span className={`me-2 ${f.included ? 'text-success' : 'text-danger'}`}>
+                        {f.included ? <FiCheck /> : <FiX />}
+                      </span>
+                      {f.text}
+                    </li>
+                  ))}
+                </ul>
+
+                <Button variant="outline-dark" className="w-100 py-2 mt-auto" disabled>
+                  Current Plan
+                </Button>
+              </Card.Body>
+            </Card>
+          </Reveal>
         </Col>
 
-        {/* Pro Plan (Golden Feature) */}
-        <Col md={8} lg={5} className="mb-4">
-          <Card 
-            className="border-0 h-100 text-center p-4 position-relative shadow-lg rounded-4" 
-            style={{ background: 'linear-gradient(135deg, #0ea5e9 0%, #2563eb 100%)', color: 'white' }}
-          >
-            <Badge bg="warning" text="dark" className="position-absolute top-0 start-50 translate-middle px-4 py-2 rounded-pill shadow fs-6">
-              ⭐ Premium Feature
-            </Badge>
-            
-            <Card.Body className="mt-3">
-              <h4 className="fw-bold mb-3 text-white">Pro Care</h4>
-              <h1 className="display-4 fw-bold text-white mb-3">Rs. 1,500<span className="fs-6 fw-normal">/mo</span></h1>
-              <p className="text-white-50 mb-4">Complete medical support and priority access.</p>
-              
-              <ul className="list-unstyled text-start mb-5 text-white">
-                <li className="mb-3"><span className="me-2">✔</span> Everything in Standard</li>
-                <li className="mb-3"><span className="me-2">✔</span> Direct Video Consultation</li>
-                <li className="mb-3"><span className="me-2">✔</span> Prescription PDF Download</li>
-                <li className="mb-3"><span className="me-2">✔</span> Priority Doctor Support</li>
-                <li className="mb-3"><span className="me-2">✔</span> Detailed AI Reports</li>
-              </ul>
-              
-              <Button variant="light" className="w-100 rounded-pill py-2 mt-auto fw-bold text-primary shadow-sm">Upgrade to Pro</Button>
-            </Card.Body>
-          </Card>
+        <Col xs={12} md={6} lg={5}>
+          <Reveal delay={120} className="h-100">
+            <Card className="plan-pro premium-card h-100 text-center p-3 p-md-4 position-relative">
+              <Badge
+                bg="warning"
+                text="dark"
+                className="position-absolute top-0 start-50 translate-middle px-4 py-2 rounded-pill shadow fs-6"
+              >
+                <FiStar className="me-1" /> Premium
+              </Badge>
+
+              <Card.Body className="d-flex flex-column mt-3">
+                <h4 className="fw-bold mb-3">Pro Care</h4>
+                <h1 className="display-4 fw-bold mb-1">
+                  {yearly ? 'Rs. 15,000' : 'Rs. 1,500'}
+                  <span className="fs-6 fw-normal">{yearly ? '/yr' : '/mo'}</span>
+                </h1>
+                <p className="mb-4 opacity-75">Complete medical support and priority access.</p>
+
+                <ul className="list-unstyled text-start mb-4">
+                  {proFeatures.map((f, i) => (
+                    <li key={i} className="mb-3 d-flex align-items-center">
+                      <span className="me-2">
+                        <FiCheck />
+                      </span>
+                      {f}
+                    </li>
+                  ))}
+                </ul>
+
+                <Button variant="light" className="w-100 py-2 mt-auto text-primary">
+                  Upgrade to Pro
+                </Button>
+              </Card.Body>
+            </Card>
+          </Reveal>
         </Col>
       </Row>
 
-      <h3 className="fw-bold text-center mb-4 mt-5" style={{ color: '#0f172a' }}>Top Rated Dermatologists</h3>
-      <Row className="justify-content-center">
-        <Col md={5} className="mb-4">
-          <Card className="premium-card border-0 p-4 d-flex flex-row align-items-center">
-            <div className="bg-primary bg-opacity-10 rounded-circle d-flex justify-content-center align-items-center me-4" style={{ width: '80px', height: '80px', flexShrink: 0 }}>
-               <span className="fs-1">👩‍⚕️</span>
-            </div>
-            <div>
-              <h5 className="fw-bold mb-1">Dr. Ayesha Khan</h5>
-              <p className="text-muted small mb-2">Dermatologist (10+ Yrs Exp)</p>
-              <Button variant="primary" size="sm" className="rounded-pill px-4">Book Appointment</Button>
-            </div>
-          </Card>
-        </Col>
-        <Col md={5} className="mb-4">
-          <Card className="premium-card border-0 p-4 d-flex flex-row align-items-center">
-            <div className="bg-primary bg-opacity-10 rounded-circle d-flex justify-content-center align-items-center me-4" style={{ width: '80px', height: '80px', flexShrink: 0 }}>
-               <span className="fs-1">👨‍⚕️</span>
-            </div>
-            <div>
-              <h5 className="fw-bold mb-1">Dr. Ahmed Ali</h5>
-              <p className="text-muted small mb-2">Skin Specialist (8+ Yrs Exp)</p>
-              <Button variant="primary" size="sm" className="rounded-pill px-4">Book Appointment</Button>
-            </div>
-          </Card>
-        </Col>
+      {/* ---------- Doctors ---------- */}
+      <h3 className="fw-bold text-center mb-4 mt-5">Available Dermatologists</h3>
+
+      <Row className="g-4 justify-content-center">
+        {doctors.map((doc, i) => (
+          <Col xs={12} md={6} lg={5} key={doc.id}>
+            <Reveal delay={i * 120} className="h-100">
+              <Card className="premium-card border-0 p-3 p-md-4 h-100">
+                <div className="d-flex flex-column flex-sm-row align-items-center text-center text-sm-start gap-3">
+                  <div className="doctor-avatar">{doc.icon}</div>
+                  <div className="flex-grow-1">
+                    <h5 className="fw-bold mb-1">{doc.name}</h5>
+                    <p className="text-muted small mb-2">
+                      <FiAward className="me-1" />
+                      {doc.role} ({doc.exp})
+                    </p>
+                    <div className="d-flex flex-wrap gap-2 justify-content-center justify-content-sm-start mb-3">
+                      <Badge bg="primary" className="bg-opacity-10 text-primary rounded-pill px-3 py-2">
+                        <FiVideo className="me-1" /> Video
+                      </Badge>
+                      <Badge bg="success" className="bg-opacity-10 text-success rounded-pill px-3 py-2">
+                        <FiFileText className="me-1" /> Prescription
+                      </Badge>
+                    </div>
+                    <Button variant="primary" size="sm" className="px-4" onClick={() => openBooking(doc)}>
+                      Book Appointment
+                    </Button>
+                  </div>
+                </div>
+              </Card>
+            </Reveal>
+          </Col>
+        ))}
       </Row>
+
+      {/* ---------- Booking modal ---------- */}
+      <Modal show={showModal} onHide={() => setShowModal(false)} centered>
+        <Modal.Header closeButton className="border-0">
+          <Modal.Title className="fw-bold">{booked ? 'Booking Confirmed' : 'Book Appointment'}</Modal.Title>
+        </Modal.Header>
+
+        {booked ? (
+          <Modal.Body className="text-center pb-4">
+            <div className="success-pop">
+              <FiCheck />
+            </div>
+            <h5 className="fw-bold mb-1">Thank you, {name}!</h5>
+            <p className="text-muted mb-3">Your appointment request has been received.</p>
+            <div className="p-3 rounded-4 bg-white bg-opacity-50 text-start mb-3">
+              <div className="mb-2"><FiUser className="me-2 text-primary" />{doctor && doctor.name}</div>
+              <div className="mb-2"><FiCalendar className="me-2 text-primary" />{date}</div>
+              <div><FiClock className="me-2 text-primary" />{slot}</div>
+            </div>
+            <small className="text-muted d-block mb-3">
+              This is a demo feature. No real booking has been made.
+            </small>
+            <Button variant="primary" className="px-5" onClick={() => setShowModal(false)}>
+              Done
+            </Button>
+          </Modal.Body>
+        ) : (
+          <Form onSubmit={confirmBooking}>
+            <Modal.Body>
+              <div className="d-flex align-items-center gap-3 mb-4">
+                <div className="doctor-avatar" style={{ width: 64, height: 64, fontSize: '1.8rem' }}>
+                  {doctor && doctor.icon}
+                </div>
+                <div>
+                  <h6 className="fw-bold mb-0">{doctor && doctor.name}</h6>
+                  <small className="text-muted">{doctor && doctor.role}</small>
+                </div>
+              </div>
+
+              {formError && <div className="alert alert-danger py-2 small">{formError}</div>}
+
+              <Form.Group className="mb-3">
+                <Form.Label className="fw-semibold">Your Name</Form.Label>
+                <Form.Control
+                  type="text"
+                  placeholder="Enter your full name"
+                  value={name}
+                  onChange={(e) => setName(e.target.value)}
+                />
+              </Form.Group>
+
+              <Form.Group className="mb-3">
+                <Form.Label className="fw-semibold">Preferred Date</Form.Label>
+                <Form.Control type="date" min={today} value={date} onChange={(e) => setDate(e.target.value)} />
+              </Form.Group>
+
+              <Form.Group>
+                <Form.Label className="fw-semibold">Time Slot</Form.Label>
+                <div className="d-flex flex-wrap gap-2">
+                  {slots.map((s) => (
+                    <button
+                      type="button"
+                      key={s}
+                      className={`slot-btn ${slot === s ? 'selected' : ''}`}
+                      onClick={() => setSlot(s)}
+                    >
+                      {s}
+                    </button>
+                  ))}
+                </div>
+              </Form.Group>
+            </Modal.Body>
+            <Modal.Footer className="border-0">
+              <Button variant="outline-secondary" onClick={() => setShowModal(false)}>
+                Cancel
+              </Button>
+              <Button variant="primary" type="submit" className="px-4">
+                Confirm Booking
+              </Button>
+            </Modal.Footer>
+          </Form>
+        )}
+      </Modal>
     </div>
   );
 }
 
-=======
-import React from 'react';
-import { Container, Row, Col, Card, Button, Badge } from 'react-bootstrap';
-
-function Doctors() {
-  return (
-    <Container className="mt-4 fade-in">
-      <div className="text-center mb-5">
-        <h2 className="fw-bold text-dark">👨‍⚕️ Consult a Specialist</h2>
-        <p className="text-muted">Book an appointment with our certified dermatologists.</p>
-      </div>
-
-      <Row className="justify-content-center">
-        <Col md={8} lg={5} className="mb-4">
-          <Card className="shadow-sm border-0 rounded-4 h-100">
-            <Card.Body className="p-5 text-center">
-              <h4 className="fw-bold text-dark mb-3">Free Plan</h4>
-              <h2 className="display-5 fw-bold text-primary mb-3">Rs. 0</h2>
-              <p className="text-muted small mb-4">For basic skin care advice.</p>
-              
-              <ul className="list-unstyled text-start mb-5">
-                <li className="mb-2">✅ AI Skin Scan (Unlimited)</li>
-                <li className="mb-2">✅ First Aid & Tips Access</li>
-                <li className="mb-2">✅ Basic History Save</li>
-                <li className="mb-2 text-muted">❌ Video Consultation</li>
-                <li className="mb-2 text-muted">❌ Prescription Download</li>
-              </ul>
-              
-              <Button variant="outline-primary" className="w-100 rounded-pill py-2 fw-bold">Current Plan</Button>
-            </Card.Body>
-          </Card>
-        </Col>
-
-        <Col md={8} lg={5} className="mb-4">
-          <Card className="shadow-lg border-0 rounded-4 h-100 bg-primary text-white">
-            <Card.Body className="p-5 text-center position-relative">
-              <Badge bg="warning" text="dark" className="position-absolute top-0 start-50 translate-middle px-3 py-2 rounded-pill shadow">
-                ⭐ Golden Feature
-              </Badge>
-              <h4 className="fw-bold mb-3 mt-2">Pro Plan</h4>
-              <h2 className="display-5 fw-bold mb-3">Rs. 1,500<span className="fs-6 fw-normal">/mo</span></h2>
-              <p className="text-white-50 small mb-4">Premium skin care and expert advice.</p>
-              
-              <ul className="list-unstyled text-start mb-5">
-                <li className="mb-2">✅ Everything in Free Plan</li>
-                <li className="mb-2">✅ Direct Video Consultation</li>
-                <li className="mb-2">✅ Prescription PDF Download</li>
-                <li className="mb-2">✅ Priority Doctor Support</li>
-                <li className="mb-2">✅ Detailed AI Report</li>
-              </ul>
-              
-              <Button variant="light" className="w-100 rounded-pill py-2 fw-bold text-primary">Upgrade to Pro</Button>
-            </Card.Body>
-          </Card>
-        </Col>
-      </Row>
-
-      <h4 className="fw-bold text-center mt-5 mb-4">Available Dermatologists</h4>
-      <Row className="justify-content-center">
-        <Col md={4} className="mb-3">
-          <Card className="border-0 shadow-sm text-center p-3 rounded-4">
-            <div className="fs-1 mb-2">👩‍⚕️</div>
-            <h6 className="fw-bold mb-1">Dr. Ayesha Khan</h6>
-            <p className="text-muted small mb-2">Dermatologist (10+ Yrs Exp)</p>
-            <Button variant="outline-primary" size="sm" className="rounded-pill px-4">Book Appointment</Button>
-          </Card>
-        </Col>
-        <Col md={4} className="mb-3">
-          <Card className="border-0 shadow-sm text-center p-3 rounded-4">
-            <div className="fs-1 mb-2">👨‍⚕️</div>
-            <h6 className="fw-bold mb-1">Dr. Ahmed Ali</h6>
-            <p className="text-muted small mb-2">Skin Specialist (8+ Yrs Exp)</p>
-            <Button variant="outline-primary" size="sm" className="rounded-pill px-4">Book Appointment</Button>
-          </Card>
-        </Col>
-      </Row>
-    </Container>
-  );
-}
-
->>>>>>> 3e5ae50514364522421f7a3ebc59e55eb878a717
 export default Doctors;
